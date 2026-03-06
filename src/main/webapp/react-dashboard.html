@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Disposal - React Dashboard</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div id="root"></div>
+
+    <script src="js/api.js"></script>
+    <script type="text/babel">
+        // React Components for Smart Disposal
+
+        function BinCard({ bin, onRefresh }) {
+            const fillPercentage = Math.round((bin.level / bin.capacity) * 100);
+            const isFull = fillPercentage > 80;
+
+            return (
+                <div className={`bin-card ${isFull ? 'full' : ''}`}>
+                    <h3>Bin {bin.id}</h3>
+                    <p>Building: {bin.building}</p>
+                    <p>Type: {bin.type}</p>
+                    <p>Level: {bin.level}/{bin.capacity} ({fillPercentage}%)</p>
+                    <div className="progress-bar">
+                        <div className="progress-fill" style={{width: `${fillPercentage}%`}}></div>
+                    </div>
+                    <button onClick={() => onRefresh(bin.id)}>Refresh</button>
+                </div>
+            );
+        }
+
+        function BinList({ bins, onRefresh }) {
+            return (
+                <div id="bins">
+                    {bins.map(bin => <BinCard key={bin.id} bin={bin} onRefresh={onRefresh} />)}
+                </div>
+            );
+        }
+
+        function Dashboard() {
+            const [bins, setBins] = React.useState([]);
+            const [filter, setFilter] = React.useState('all');
+            const [loading, setLoading] = React.useState(true);
+            const [error, setError] = React.useState(null);
+
+            React.useEffect(() => {
+                loadBins();
+            }, []);
+
+            const loadBins = async () => {
+                try {
+                    setLoading(true);
+                    const data = await API.getAllBins();
+                    setBins(data);
+                    setError(null);
+                } catch (err) {
+                    console.error('Error loading bins:', err);
+                    setError('Failed to load bins from server. Using sample data.');
+                    // Fallback to sample data
+                    const sampleBins = [
+                        { id: 1, building: 'A', type: 'General', level: 45, capacity: 100 },
+                        { id: 2, building: 'A', type: 'Recycling', level: 30, capacity: 80 },
+                        { id: 3, building: 'B', type: 'General', level: 70, capacity: 100 },
+                        { id: 4, building: 'B', type: 'Organic', level: 15, capacity: 60 }
+                    ];
+                    setBins(sampleBins);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            const refreshBin = async (binId) => {
+                try {
+                    await API.getBinById(binId);
+                    loadBins();
+                } catch (err) {
+                    console.error('Error refreshing bin:', err);
+                    setError(`Failed to refresh Bin ${binId}`);
+                }
+            };
+
+            const filteredBins = filter === 'all' ? bins : bins.filter(bin => bin.building === filter);
+
+            return (
+                <div>
+                    <header>
+                        <h1>Smart Disposal System</h1>
+                        <nav>
+                            <ul>
+                                <li><a href="index.html">Home</a></li>
+                                <li><a href="dashboard.html">Bin Dashboard</a></li>
+                                <li><a href="maintenance.html">Maintenance Staff</a></li>
+                            </ul>
+                        </nav>
+                    </header>
+                    <main>
+                        <h2>React Bin Dashboard</h2>
+                        {error && <div className="error-message">{error}</div>}
+                        {loading && <p>Loading bins...</p>}
+                        {!loading && (
+                            <>
+                                <div id="filter">
+                                    <label htmlFor="building">Filter by Building:</label>
+                                    <select id="building" value={filter} onChange={(e) => setFilter(e.target.value)}>
+                                        <option value="all">All</option>
+                                        <option value="A">Building A</option>
+                                        <option value="B">Building B</option>
+                                    </select>
+                                </div>
+                                <BinList bins={filteredBins} onRefresh={refreshBin} />
+                            </>
+                        )}
+                    </main>
+                    <footer>
+                        <p>&copy; 2023 Smart Disposal. All rights reserved.</p>
+                    </footer>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<Dashboard />);
+    </script>
+</body>
+</html>

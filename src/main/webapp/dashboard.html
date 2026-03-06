@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Disposal - Bin Dashboard</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header>
+        <h1>Smart Disposal System</h1>
+        <nav>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="dashboard.html">Bin Dashboard</a></li>
+                <li><a href="maintenance.html">Maintenance Staff</a></li>
+            </ul>
+        </nav>
+    </header>
+    <main>
+        <h2>Bin Dashboard</h2>
+        <div id="filter">
+            <label for="building">Filter by Building:</label>
+            <select id="building">
+                <option value="all">All</option>
+                <option value="A">Building A</option>
+                <option value="B">Building B</option>
+            </select>
+        </div>
+        <div id="bins">
+            <!-- Bin cards will be populated here -->
+        </div>
+    </main>
+    <footer>
+        <p>&copy; 2023 Smart Disposal. All rights reserved.</p>
+    </footer>
+    <script src="js/api.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
+</html>
